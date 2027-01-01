@@ -1,0 +1,39 @@
+name: CLI Integration Tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cli-integration.yml'
+      - 'tests/cli/**'
+      - 'package.json'
+      - 'package-lock.json'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Checkout standalone packages
+        env:
+          GH_TOKEN: ${{ secrets.VOYZU_REPO_TOKEN }}
+        run: |
+          gh auth setup-git
+          for library in cli simple-cdl-parser; do
+            gh repo clone "chrisjameslennon/voyzu-$library" "../voyzu-$library" -- --depth 1
+          done
+          git config --global url."https://github.com/".insteadOf https://github.com/
+      - name: Run real CLI integration tests
+        env:
+          GH_TOKEN: ${{ secrets.VOYZU_REPO_TOKEN }}
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          npm --prefix ../voyzu-cli install --no-audit --no-fund
+          node ../voyzu-cli/src/cli.mjs install-local-deps --source ..
+          # Exercise the latest standalone CLI against a freshly created project.
+          node --test tests/cli/integration.test.mjs

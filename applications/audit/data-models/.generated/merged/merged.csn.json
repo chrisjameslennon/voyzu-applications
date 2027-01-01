@@ -1,0 +1,90 @@
+{
+  "definitions": {
+    "AuditAction": {
+      "kind": "type",
+      "type": "cds.String",
+      "enum": {
+        "INSERT": {},
+        "UPDATE": {},
+        "DELETE": {}
+      }
+    },
+    "ActorType": {
+      "kind": "type",
+      "type": "cds.String",
+      "enum": {
+        "APP": {},
+        "API": {},
+        "SYSTEM": {}
+      }
+    },
+    "Audit": {
+      "kind": "entity",
+      "elements": {
+        "id": {
+          "type": "cds.Integer",
+          "notNull": true,
+          "@simplecdl.persistence.identity": true,
+          "key": true
+        },
+        "code": {
+          "type": "cds.String",
+          "length": 45,
+          "notNull": true
+        },
+        "appName": {
+          "type": "cds.String"
+        },
+        "actorType": {
+          "type": "ActorType",
+          "notNull": true
+        },
+        "userId": {
+          "type": "cds.String"
+        },
+        "userName": {
+          "type": "cds.String"
+        },
+        "userCode": {
+          "type": "cds.String"
+        },
+        "action": {
+          "type": "AuditAction",
+          "notNull": true
+        },
+        "entityName": {
+          "type": "cds.String",
+          "notNull": true
+        },
+        "entityId": {
+          "type": "cds.String"
+        },
+        "entityCode": {
+          "type": "cds.String"
+        },
+        "mutationId": {
+          "type": "cds.UUID",
+          "notNull": true
+        },
+        "creationDate": {
+          "type": "cds.Timestamp",
+          "notNull": true,
+          "default": {
+            "func": "current_timestamp"
+          }
+        },
+        "changes": {
+          "type": "cds.Map",
+          "notNull": true
+        }
+      },
+      "@simplecdl.transport.deny.write": true,
+      "doc": "Permanent database mutation history, populated by a row-level trigger."
+    }
+  },
+  "meta": {
+    "creator": "Voyzu Simple CDL compiler v0.2.0",
+    "compilerCsnFlavor": "inferred"
+  },
+  "$version": "2.0"
+}

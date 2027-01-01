@@ -1,0 +1,98 @@
+name: Website screenshot
+on:
+  workflow_dispatch:
+    inputs:
+      page:
+        description: Website path
+        default: /
+        type: string
+      viewport:
+        description: Viewport
+        type: choice
+        options: [desktop, mobile]
+        default: desktop
+      full_page:
+        description: Capture the entire page
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/website-screenshot.yml'
+      - 'applications/website/modules/site/Home.tsx'
+      - 'applications/website/css/voyzu-homepage.integrated.css'
+      - 'applications/website/public-assets/images/showcase/**'
+      - 'applications/website/public-assets/temp-static/images/**'
+permissions:
+  contents: read
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Checkout standalone Voyzu packages
+        env:
+          GH_TOKEN: ${{ secrets.VOYZU_REPO_TOKEN }}
+        run: |
+          gh auth setup-git
+          for library in cli simple-cdl-parser; do
+            gh repo clone "chrisjameslennon/voyzu-$library" "../voyzu-$library" -- --depth 1
+          done
+      - name: Install project dependencies
+        run: |
+          npm --prefix ../voyzu-cli install --no-audit --no-fund
+          node ../voyzu-cli/src/cli.mjs install-local-deps --source ..
+      - name: Compose website and publish assets
+        run: |
+          npx --no-install voyzu compose website
+          npx --no-install voyzu replace-assets
+      - name: Start website and capture screenshot
+        env:
+          SCREENSHOT_PAGE: ${{ inputs.page || '/' }}
+          SCREENSHOT_VIEWPORT: ${{ inputs.viewport || 'desktop' }}
+          SCREENSHOT_FULL_PAGE: ${{ github.event_name == 'push' || inputs.full_page }}
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          npm run dev -- --port 3000 > "$RUNNER_TEMP/website.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true; cat "$RUNNER_TEMP/website.log"' EXIT
+          for attempt in {1..60}; do
+            if curl --silent --fail --max-time 20 http://localhost:3000/ > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          mkdir -p screenshots
+          node --input-type=module <<'NODE'
+          import puppeteer from 'puppeteer-core';
+          const origin = 'http://localhost:3000';
+          const pathname = process.env.SCREENSHOT_PAGE;
+          const url = new URL(pathname, origin);
+          if (!pathname.startsWith('/') || url.origin !== origin) throw new Error('Expected a website-relative path.');
+          const browser = await puppeteer.launch({ channel: 'chrome', headless: true, args: ['--no-sandbox'] });
+          try {
+            const page = await browser.newPage();
+            const mobile = process.env.SCREENSHOT_VIEWPORT === 'mobile';
+            await page.setViewport({ width: mobile ? 390 : 1440, height: mobile ? 844 : 1000, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+            const response = await page.goto(url.href, { waitUntil: 'networkidle0', timeout: 120000 });
+            if (!response?.ok()) throw new Error('Website request failed: ' + response?.status());
+            await page.evaluate(async () => {
+              await document.fonts.ready;
+              for (const image of document.images) image.loading = 'eager';
+              await Promise.all(Array.from(document.images, image => image.decode().catch(() => {})));
+            });
+            const fullPage = process.env.SCREENSHOT_FULL_PAGE === 'true';
+            await page.screenshot({ path: 'screenshots/website.png', fullPage });
+            console.log('Captured ' + url.href);
+          } finally {
+            await browser.close();
+          }
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-screenshot
+          path: screenshots/website.png
+          if-no-files-found: error

@@ -1,0 +1,52 @@
+{
+  "name": "@voyzu/ugly-package",
+  "version": "0.1.2",
+  "description": "A deliberately ugly demonstration of the freedom available to Voyzu package developers.",
+  "repository": "https://github.com/chrisjameslennon/voyzu-packages.git",
+  "private": true,
+  "type": "module",
+  "voyzu": {
+    "voyzu-package": true,
+    "allowInstall": true
+  },
+  "exports": {
+    "./voyzu-package": {
+      "types": "./application.ts",
+      "import": "./application.ts"
+    },
+    "./types": {
+      "types": "./modules/ugly/types/index.ts",
+      "import": "./modules/ugly/types/index.ts"
+    },
+    "./ugly/pages.routes": {
+      "types": "./modules/ugly/pages.routes.ts",
+      "import": "./modules/ugly/pages.routes.ts"
+    },
+    "./ugly/http-api.routes": {
+      "types": "./api/http-api.routes.ts",
+      "import": "./api/http-api.routes.ts"
+    },
+    "./modules/ugly": {
+      "types": "./modules/ugly/module.ts",
+      "import": "./modules/ugly/module.ts"
+    },
+    "./modules/ugly/client": {
+      "types": "./modules/ugly/client/index.ts",
+      "import": "./modules/ugly/client/index.ts"
+    },
+    "./modules/ugly/server": {
+      "types": "./modules/ugly/server/index.ts",
+      "import": "./modules/ugly/server/index.ts"
+    }
+  },
+  "dependencies": {
+    "cat-names": "^4"
+  },
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19",
+    "server-only": "^0.0.1",
+    "shiki": "^4",
+    "typebox": "^1"
+  }
+}

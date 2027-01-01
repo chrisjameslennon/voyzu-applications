@@ -1,0 +1,37 @@
+{
+  "authenticatingApplication": "@voyzu/auth-dev",
+  "uiSurfaceProvider": "@voyzu/auth-dev",
+  "logo": "/@voyzu/voyzu-logo/voyzu_logo.svg",
+  "applications": [
+    {
+      "entry": "./applications/voyzu-logo/application.ts"
+    },
+    {
+      "entry": "./applications/auth-dev/application.ts"
+    },
+    {
+      "entry": "./applications/get-started/application.ts"
+    },
+    {
+      "entry": "./applications/system-info/application.ts"
+    },
+    {
+      "entry": "./applications/ui-reference/application.ts"
+    },
+    {
+      "entry": "./applications/api-explorer/application.ts"
+    },
+    {
+      "entry": "./applications/data-model-visualizer/application.ts"
+    },
+    {
+      "entry": "./applications/widgets/application.ts"
+    },
+    {
+      "entry": "./applications/audit/application.ts"
+    },
+    {
+      "entry": "./applications/developer-guide/application.ts"
+    }
+  ]
+}

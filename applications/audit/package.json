@@ -1,0 +1,12 @@
+{
+  "name": "@voyzu/audit",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Application-independent database mutation history.",
+  "peerDependencies": {
+    "next": "^16",
+    "react": "^19",
+    "typebox": "^1"
+  }
+}

@@ -1,0 +1,86 @@
+name: Contract migration TypeScript syntax
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Install isolated TypeScript parser
+        run: npm install --prefix "$RUNNER_TEMP/tscheck" --no-audit --no-fund typescript@6
+      - name: Parse Host and application source files
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs'), path = require('node:path');
+          const ts = require(path.join(process.env.RUNNER_TEMP, 'tscheck/node_modules/typescript'));
+          let files = 0;
+          function visit(folder) {
+            for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+              if (entry.name === '.generated' || entry.name === 'node_modules') continue;
+              const file = path.join(folder,entry.name);
+              if (entry.isDirectory()) visit(file);
+              else if (/\.tsx?$/.test(entry.name)) {
+                files++;
+                const kind = entry.name.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+                const parsed = ts.createSourceFile(file, fs.readFileSync(file,'utf8'), ts.ScriptTarget.Latest, true, kind);
+                for (const diagnostic of parsed.parseDiagnostics) {
+                  const loc = parsed.getLineAndCharacterOfPosition(diagnostic.start || 0);
+                  console.error(`${file}:${loc.line+1}:${loc.character+1}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText,' ')}`);
+                  process.exitCode = 1;
+                }
+              }
+            }
+          }
+          visit('applications');
+          visit('host');
+          visit('libraries');
+          console.log('Parsed ' + files + ' TS/TSX files');
+          NODE
+
+  typecheck:
+    needs: syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Checkout standalone Voyzu packages
+        env:
+          GH_TOKEN: ${{ secrets.VOYZU_REPO_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo '::error::Configure VOYZU_REPO_TOKEN with read access to the Voyzu CLI and Simple CDL Parser repositories.'
+            exit 1
+          fi
+          gh auth setup-git
+          for library in cli simple-cdl-parser; do
+            gh repo clone "chrisjameslennon/voyzu-$library" "../voyzu-$library" -- --depth 1
+          done
+      - name: Install local Voyzu packages and project dependencies
+        run: |
+          npm --prefix ../voyzu-cli install --no-audit --no-fund
+          node ../voyzu-cli/src/cli.mjs install-local-deps --source ..
+      - name: Test UI Surface and project configuration
+        run: node --import tsx --test libraries/runtime/tests/help.test.mjs libraries/runtime/tests/header-registry.test.mjs libraries/runtime/tests/page-framing.test.mjs libraries/runtime/tests/contract-access.test.mjs libraries/runtime/tests/project-config.test.mjs
+      - name: Test active navigation areas
+        run: node --import tsx --test libraries/ui-surface/tests/active-area.test.mjs
+      - name: Test component dropdown helpers
+        run: node --import tsx --test libraries/components/tests/select-options.test.mjs
+      - name: Test Audit trigger coverage and reconciliation
+        run: node --import tsx --test applications/audit/tests/triggers.test.mjs
+      - name: Test Data Model Visualizer layout persistence
+        run: node --import tsx --test applications/data-model-visualizer/tests/flow-layout.test.mjs
+      - name: Compose website and get-started profiles
+        run: |
+          npx --no-install voyzu compose website
+          npx --no-install voyzu compose get-started
+      - name: Compose kitchen-sink profile
+        run: npx --no-install voyzu compose kitchen-sink
+      - name: Typecheck project
+        run: npm run typecheck

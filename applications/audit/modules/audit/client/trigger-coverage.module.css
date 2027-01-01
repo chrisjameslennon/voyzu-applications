@@ -1,0 +1,68 @@
+.coverageCard {
+  width: 100%;
+  max-width: 48rem;
+}
+
+.coverageTable th:last-child {
+  width: 12rem;
+}
+
+.coverageTable td {
+  padding-block: 0.75rem;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--voyzu-color-text-secondary);
+}
+
+.status :global(.material-symbols-outlined) {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.status[data-status="Active"] {
+  color: var(--voyzu-color-success-text);
+}
+
+.status[data-status="Not present"] {
+  color: var(--voyzu-color-danger-text);
+}
+
+.status[data-status="Outdated"] {
+  color: var(--voyzu-color-warning-text);
+}
+
+.repairHelp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--voyzu-color-surface-secondary);
+}
+
+.command {
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--voyzu-radius-control);
+  background: var(--voyzu-color-surface-muted);
+  color: var(--voyzu-color-text);
+  font-family: var(--voyzu-font-family-mono);
+  font-size: var(--voyzu-font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .coverageTable th:last-child {
+    width: auto;
+  }
+
+  .coverageCard {
+    padding: 1rem;
+  }
+}

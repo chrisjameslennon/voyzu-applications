@@ -1,0 +1,17 @@
+{
+  "name": "@voyzu/widgets",
+  "version": "0.2.0",
+  "description": "Widget management example for Voyzu applications.",
+  "private": true,
+  "type": "module",
+  "peerDependencies": {
+    "next": "^16",
+    "pg": "^8",
+    "react": "^19",
+    "server-only": "^0.0.1",
+    "typebox": "^1"
+  },
+  "scripts": {
+    "test": "node --import tsx --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "@voyzu/application-template",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "A minimal Voyzu application ready to develop.",
+  "peerDependencies": {
+    "react": "^19"
+  }
+}

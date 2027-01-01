@@ -1,0 +1,25 @@
+{
+  "name": "@voyzu/ui-reference",
+  "version": "0.2.0",
+  "description": "Preinstalled reference pages for Voyzu user-interface components and patterns.",
+  "repository": "https://github.com/chrisjameslennon/voyzu.git",
+  "private": true,
+  "type": "module",
+  "voyzu": {
+    "voyzu-package": true,
+    "allowInstall": true,
+    "preinstalled": true,
+    "libraries": [
+      "ui-reference"
+    ]
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./voyzu-package": "./application.ts",
+    "./ui-reference/pages.routes": "./modules/ui-reference/pages.routes.ts"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  },
+  "scripts": {}
+}

@@ -1,0 +1,76 @@
+{
+  "definitions": {
+    "WidgetStatus": {
+      "kind": "type",
+      "type": "cds.String",
+      "enum": {
+        "ACTIVE": {},
+        "INACTIVE": {}
+      },
+      "doc": "Widget lifecycle status"
+    },
+    "Widgets": {
+      "kind": "entity",
+      "elements": {
+        "id": {
+          "type": "cds.Integer",
+          "notNull": true,
+          "@simplecdl.persistence.identity": true,
+          "doc": "Unique system-generated widget identifier.",
+          "key": true
+        },
+        "code": {
+          "type": "cds.String",
+          "length": 255,
+          "notNull": true,
+          "@assert.format": "^[A-Z0-9][A-Z0-9_-]*$",
+          "@simplecdl.transport.mandatory.onCreate": true,
+          "@simplecdl.transport.deny.update": true,
+          "@simplecdl.transport.deny.delete": true,
+          "doc": "Unique business code identifying the widget."
+        },
+        "name": {
+          "type": "cds.LargeString",
+          "notNull": true,
+          "@simplecdl.transport.mandatory.onCreateAndUpdate": true,
+          "@simplecdl.transport.deny.delete": true,
+          "doc": "Display name of the widget."
+        },
+        "description": {
+          "type": "cds.LargeString",
+          "doc": "Additional information about the widget."
+        },
+        "colour": {
+          "type": "cds.String",
+          "length": 255,
+          "doc": "Colour of the widget."
+        },
+        "price": {
+          "type": "cds.Double",
+          "@simplecdl.transport.mandatory.onCreateAndUpdate": true,
+          "doc": "Unit price of the widget."
+        },
+        "status": {
+          "type": "WidgetStatus",
+          "notNull": true,
+          "default": {
+            "val": "ACTIVE"
+          },
+          "@simplecdl.transport.deny.write": true,
+          "doc": "Widget lifecycle status"
+        }
+      },
+      "@assert.unique.code": [
+        {
+          "=": "code"
+        }
+      ],
+      "doc": "A small widget catalogue."
+    }
+  },
+  "meta": {
+    "creator": "Voyzu Simple CDL compiler v0.2.0",
+    "compilerCsnFlavor": "inferred"
+  },
+  "$version": "2.0"
+}
